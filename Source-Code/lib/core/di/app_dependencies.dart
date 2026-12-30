@@ -15,29 +15,50 @@ import '../../features/services/data/datasources/service_local_datasource.dart';
 import '../../features/services/data/repositories/service_repository_impl.dart';
 import '../../features/services/domain/usecases/get_village_services.dart';
 import '../../features/services/presentation/controllers/services_controller.dart';
+import '../firebase/fcm_notification_service.dart';
+import '../firebase/firebase_auth_service.dart';
+import '../firebase/firebase_service.dart';
+import '../firebase/firebase_storage_service.dart';
+import '../firebase/firestore_service.dart';
 
-/// Lightweight composition root wiring repositories, use cases, and controllers.
+/// Lightweight composition root wiring Firebase services, repositories,
+/// use cases, and controllers.
 ///
-/// Swap any `*LocalDataSource` here with a remote API or database implementation
-/// without touching domain or presentation layers.
+/// Swap any `*LocalDataSource` here with a Firestore-backed implementation once
+/// your Firebase project is configured via `flutterfire configure`.
 class AppDependencies {
   AppDependencies({
+    required this.firebaseService,
+    required this.authService,
+    required this.firestoreService,
+    required this.storageService,
+    required this.notificationService,
     required this.homeController,
     required this.marketplaceController,
     required this.servicesController,
     required this.issuesController,
   });
 
-  factory AppDependencies.create() {
-    // Data sources
+  factory AppDependencies.create({FirebaseService? firebaseService}) {
+    final firebase = firebaseService ?? FirebaseService.instance;
+
+    // Firebase services (gracefully stay inactive until real config is supplied)
+    final authService = FirebaseAuthService(firebase);
+    final firestoreService = FirestoreService(firebase);
+    final storageService = FirebaseStorageService(firebase);
+    final notificationService = FcmNotificationService(firebase);
+
+    // Local seed data sources (active offline fallback)
     final announcementDataSource = AnnouncementLocalDataSource();
     final marketplaceDataSource = MarketplaceLocalDataSource();
     final serviceDataSource = ServiceLocalDataSource();
     final issueDataSource = IssueLocalDataSource();
 
     // Repositories
-    final announcementRepository = AnnouncementRepositoryImpl(announcementDataSource);
-    final marketplaceRepository = MarketplaceRepositoryImpl(marketplaceDataSource);
+    final announcementRepository =
+        AnnouncementRepositoryImpl(announcementDataSource);
+    final marketplaceRepository =
+        MarketplaceRepositoryImpl(marketplaceDataSource);
     final serviceRepository = ServiceRepositoryImpl(serviceDataSource);
     final issueRepository = IssueRepositoryImpl(issueDataSource);
 
@@ -49,9 +70,16 @@ class AppDependencies {
     final submitIssue = SubmitIssue(issueRepository);
 
     return AppDependencies(
+      firebaseService: firebase,
+      authService: authService,
+      firestoreService: firestoreService,
+      storageService: storageService,
+      notificationService: notificationService,
       homeController: HomeController(getAnnouncements: getAnnouncements),
-      marketplaceController: MarketplaceController(getLocalProducts: getLocalProducts),
-      servicesController: ServicesController(getVillageServices: getVillageServices),
+      marketplaceController:
+          MarketplaceController(getLocalProducts: getLocalProducts),
+      servicesController:
+          ServicesController(getVillageServices: getVillageServices),
       issuesController: IssuesController(
         getIssues: getIssues,
         submitIssue: submitIssue,
@@ -59,6 +87,12 @@ class AppDependencies {
       ),
     );
   }
+
+  final FirebaseService firebaseService;
+  final FirebaseAuthService authService;
+  final FirestoreService firestoreService;
+  final FirebaseStorageService storageService;
+  final FcmNotificationService notificationService;
 
   final HomeController homeController;
   final MarketplaceController marketplaceController;
