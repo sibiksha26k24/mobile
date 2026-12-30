@@ -106,4 +106,28 @@ class IssueLocalDataSource {
     _issues[index] = updated;
     return updated;
   }
+
+  Future<VillageIssueModel> updateStatus(
+    String issueId,
+    IssueStatus status,
+  ) async {
+    final index = _issues.indexWhere((element) => element.id == issueId);
+    if (index == -1) {
+      throw StateError('Issue $issueId not found.');
+    }
+    final existing = _issues[index];
+    final updated = VillageIssueModel(
+      id: existing.id,
+      title: existing.title,
+      description: existing.description,
+      category: existing.category,
+      ward: existing.ward,
+      reporterName: existing.reporterName,
+      reportedAt: existing.reportedAt,
+      status: status,
+      upvotes: existing.upvotes,
+    );
+    _issues[index] = updated;
+    return updated;
+  }
 }

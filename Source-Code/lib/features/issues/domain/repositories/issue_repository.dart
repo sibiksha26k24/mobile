@@ -11,4 +11,5 @@ abstract interface class IssueRepository {
     required String reporterName,
   });
   Future<VillageIssue> upvoteIssue(String issueId);
+  Future<VillageIssue> updateIssueStatus(String issueId, IssueStatus status);
 }

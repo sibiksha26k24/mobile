@@ -34,4 +34,9 @@ class IssueRepositoryImpl implements IssueRepository {
   Future<VillageIssue> upvoteIssue(String issueId) {
     return _localDataSource.incrementUpvote(issueId);
   }
+
+  @override
+  Future<VillageIssue> updateIssueStatus(String issueId, IssueStatus status) {
+    return _localDataSource.updateStatus(issueId, status);
+  }
 }

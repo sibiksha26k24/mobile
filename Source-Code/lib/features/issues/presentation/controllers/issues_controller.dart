@@ -35,6 +35,12 @@ class IssuesController extends ChangeNotifier {
   int get openIssueCount =>
       _allIssues.where((i) => i.status == IssueStatus.open).length;
 
+  int get resolvedIssueCount =>
+      _allIssues.where((i) => i.status == IssueStatus.resolved).length;
+
+  int get inProgressIssueCount =>
+      _allIssues.where((i) => i.status == IssueStatus.inProgress).length;
+
   IssueStatus? get selectedStatus => _selectedStatus;
   bool get isLoading => _isLoading;
   bool get isSubmitting => _isSubmitting;
@@ -99,6 +105,16 @@ class IssuesController extends ChangeNotifier {
       notifyListeners();
     } catch (_) {
       // Non-critical action; leave current state intact.
+    }
+  }
+
+  Future<void> updateStatus(String issueId, IssueStatus nextStatus) async {
+    try {
+      await _issueRepository.updateIssueStatus(issueId, nextStatus);
+      _allIssues = await _getIssues();
+      notifyListeners();
+    } catch (_) {
+      // Leave current state intact on transient error.
     }
   }
 }

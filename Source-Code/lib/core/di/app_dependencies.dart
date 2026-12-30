@@ -15,19 +15,19 @@ import '../../features/services/data/datasources/service_local_datasource.dart';
 import '../../features/services/data/repositories/service_repository_impl.dart';
 import '../../features/services/domain/usecases/get_village_services.dart';
 import '../../features/services/presentation/controllers/services_controller.dart';
+import '../auth/session_controller.dart';
+import '../auth/user_role.dart';
 import '../firebase/fcm_notification_service.dart';
 import '../firebase/firebase_auth_service.dart';
 import '../firebase/firebase_service.dart';
 import '../firebase/firebase_storage_service.dart';
 import '../firebase/firestore_service.dart';
 
-/// Lightweight composition root wiring Firebase services, repositories,
-/// use cases, and controllers.
-///
-/// Swap any `*LocalDataSource` here with a Firestore-backed implementation once
-/// your Firebase project is configured via `flutterfire configure`.
+/// Lightweight composition root wiring session state, Firebase services,
+/// repositories, use cases, and controllers.
 class AppDependencies {
   AppDependencies({
+    required this.sessionController,
     required this.firebaseService,
     required this.authService,
     required this.firestoreService,
@@ -39,7 +39,11 @@ class AppDependencies {
     required this.issuesController,
   });
 
-  factory AppDependencies.create({FirebaseService? firebaseService}) {
+  factory AppDependencies.create({
+    FirebaseService? firebaseService,
+    UserRole initialRole = UserRole.user,
+  }) {
+    final session = SessionController(initialRole: initialRole);
     final firebase = firebaseService ?? FirebaseService.instance;
 
     // Firebase services (gracefully stay inactive until real config is supplied)
@@ -70,6 +74,7 @@ class AppDependencies {
     final submitIssue = SubmitIssue(issueRepository);
 
     return AppDependencies(
+      sessionController: session,
       firebaseService: firebase,
       authService: authService,
       firestoreService: firestoreService,
@@ -88,6 +93,7 @@ class AppDependencies {
     );
   }
 
+  final SessionController sessionController;
   final FirebaseService firebaseService;
   final FirebaseAuthService authService;
   final FirestoreService firestoreService;
@@ -100,6 +106,7 @@ class AppDependencies {
   final IssuesController issuesController;
 
   void dispose() {
+    sessionController.dispose();
     homeController.dispose();
     marketplaceController.dispose();
     servicesController.dispose();

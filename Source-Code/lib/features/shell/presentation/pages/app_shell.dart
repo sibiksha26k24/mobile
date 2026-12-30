@@ -1,110 +1,63 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
+import '../../../../core/auth/session_controller.dart';
+import '../../../../core/auth/user_role.dart';
 import '../../../../core/constants/app_constants.dart';
-import '../../../../core/di/app_dependencies.dart';
+import '../../../../core/navigation/nav_destination_config.dart';
 import '../../../../core/utils/responsive.dart';
-import '../../../home/presentation/pages/home_page.dart';
-import '../../../issues/presentation/pages/issues_page.dart';
+import '../../../issues/presentation/controllers/issues_controller.dart';
 import '../../../issues/presentation/widgets/report_issue_sheet.dart';
-import '../../../marketplace/presentation/pages/marketplace_page.dart';
-import '../../../services/presentation/pages/services_page.dart';
 
-/// Adaptive shell supporting Android phones (NavigationBar) and Web/Tablets (NavigationRail).
-class AppShell extends StatefulWidget {
+/// Adaptive navigation shell rendering role-aware Mobile Bottom NavigationBar
+/// on phones and a Web Sidebar (NavigationRail) on tablets and desktop browsers.
+class AppShell extends StatelessWidget {
   const AppShell({
     super.key,
-    required this.dependencies,
-    required this.themeMode,
+    required this.location,
     required this.onToggleTheme,
+    required this.child,
   });
 
-  final AppDependencies dependencies;
-  final ThemeMode themeMode;
+  final String location;
   final VoidCallback onToggleTheme;
+  final Widget child;
 
-  @override
-  State<AppShell> createState() => _AppShellState();
-}
-
-class _AppShellState extends State<AppShell> {
-  int _selectedIndex = 0;
-
-  static const List<NavigationDestination> _destinations = [
-    NavigationDestination(
-      icon: Icon(Icons.home_outlined),
-      selectedIcon: Icon(Icons.home_rounded),
-      label: 'Home',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.storefront_outlined),
-      selectedIcon: Icon(Icons.storefront_rounded),
-      label: 'Market',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.support_agent_outlined),
-      selectedIcon: Icon(Icons.support_agent_rounded),
-      label: 'Services',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.report_problem_outlined),
-      selectedIcon: Icon(Icons.report_problem_rounded),
-      label: 'Reports',
-    ),
-  ];
-
-  void _navigateTo(int index) {
-    if (_selectedIndex == index) return;
-    setState(() => _selectedIndex = index);
-  }
-
-  Future<void> _openReportIssueSheet() async {
+  Future<void> _openReportIssueSheet(BuildContext context) async {
+    final issuesController = context.read<IssuesController>();
     final submitted = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => ReportIssueSheet(
-        controller: widget.dependencies.issuesController,
-      ),
+      builder: (_) => ReportIssueSheet(controller: issuesController),
     );
-    if (submitted == true && mounted) {
+    if (submitted == true && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Issue submitted! Check the Reports tab to track status.'),
+          content: Text('Issue submitted! Check Reports to track status.'),
         ),
       );
-      setState(() => _selectedIndex = 3);
+      context.go(AppRoutes.reports);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final session = context.watch<SessionController>();
+    final items = AppNavigation.itemsFor(session.role);
+    final selectedIndex = AppNavigation.indexForLocation(location, session.role);
+    final isReportsRoute = location.startsWith(AppRoutes.reports);
     final sizeClass = Responsive.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final themeIcon =
         isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined;
 
-    final pages = [
-      ListenableBuilder(
-        listenable: Listenable.merge([
-          widget.dependencies.marketplaceController,
-          widget.dependencies.issuesController,
-        ]),
-        builder: (context, _) => HomePage(
-          controller: widget.dependencies.homeController,
-          productCount: widget.dependencies.marketplaceController.products.length,
-          openIssueCount: widget.dependencies.issuesController.openIssueCount,
-          onNavigateTab: _navigateTo,
-        ),
-      ),
-      MarketplacePage(controller: widget.dependencies.marketplaceController),
-      ServicesPage(controller: widget.dependencies.servicesController),
-      IssuesPage(controller: widget.dependencies.issuesController),
-    ];
-
-    final content = IndexedStack(
-      index: _selectedIndex,
-      children: pages,
-    );
+    void onDestinationSelected(int index) {
+      if (index >= 0 && index < items.length) {
+        context.go(items[index].path);
+      }
+    }
 
     if (sizeClass == ScreenSizeClass.compact) {
       return Scaffold(
@@ -124,41 +77,56 @@ class _AppShellState extends State<AppShell> {
                 ),
               ),
               const SizedBox(width: 10),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(AppConstants.appName),
-                  Text(
-                    AppConstants.villageName,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                  ),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      AppConstants.appName,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      session.role.displayTitle,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
           actions: [
+            _RolePopupButton(session: session),
             IconButton(
               tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
-              onPressed: widget.onToggleTheme,
+              onPressed: onToggleTheme,
               icon: Icon(themeIcon),
             ),
           ],
         ),
-        body: content,
-        floatingActionButton: _selectedIndex == 3
+        body: child,
+        floatingActionButton: isReportsRoute
             ? FloatingActionButton.extended(
-                onPressed: _openReportIssueSheet,
+                onPressed: () => _openReportIssueSheet(context),
                 icon: const Icon(Icons.add_rounded),
                 label: const Text('Report'),
               )
             : null,
         bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: _navigateTo,
-          destinations: _destinations,
+          selectedIndex: selectedIndex,
+          onDestinationSelected: onDestinationSelected,
+          destinations: [
+            for (final item in items)
+              NavigationDestination(
+                icon: Icon(item.icon),
+                selectedIcon: Icon(item.selectedIcon),
+                label: item.label,
+              ),
+          ],
         ),
       );
     }
@@ -169,9 +137,9 @@ class _AppShellState extends State<AppShell> {
         children: [
           NavigationRail(
             extended: extended,
-            minExtendedWidth: 256,
-            selectedIndex: _selectedIndex,
-            onDestinationSelected: _navigateTo,
+            minExtendedWidth: 262,
+            selectedIndex: selectedIndex,
+            onDestinationSelected: onDestinationSelected,
             leading: Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppConstants.spaceMd,
@@ -179,40 +147,54 @@ class _AppShellState extends State<AppShell> {
                 AppConstants.spaceMd,
                 AppConstants.spaceMd,
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+              child: Column(
+                crossAxisAlignment: extended
+                    ? CrossAxisAlignment.start
+                    : CrossAxisAlignment.center,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(AppConstants.radiusSm),
-                    ),
-                    child: Icon(
-                      Icons.eco_rounded,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                  ),
-                  if (extended) ...[
-                    const SizedBox(width: 10),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          AppConstants.appName,
-                          style: Theme.of(context).textTheme.titleLarge,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        Text(
-                          AppConstants.villageName,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
-                              ),
+                        child: Icon(
+                          Icons.eco_rounded,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+                      if (extended) ...[
+                        const SizedBox(width: 10),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              AppConstants.appName,
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                            Text(
+                              AppConstants.villageName,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                  ),
+                            ),
+                          ],
                         ),
                       ],
-                    ),
+                    ],
+                  ),
+                  if (extended) ...[
+                    const SizedBox(height: AppConstants.spaceMd),
+                    _SidebarRoleSwitcher(session: session),
                   ],
                 ],
               ),
@@ -222,43 +204,139 @@ class _AppShellState extends State<AppShell> {
                 alignment: Alignment.bottomCenter,
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: AppConstants.spaceLg),
-                  child: extended
-                      ? OutlinedButton.icon(
-                          onPressed: widget.onToggleTheme,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (!extended) ...[
+                        _RolePopupButton(session: session),
+                        const SizedBox(height: AppConstants.spaceSm),
+                      ],
+                      if (extended)
+                        OutlinedButton.icon(
+                          onPressed: onToggleTheme,
                           icon: Icon(themeIcon, size: 18),
                           label: Text(isDark ? 'Light Mode' : 'Dark Mode'),
                         )
-                      : IconButton(
-                          tooltip: 'Toggle theme',
-                          onPressed: widget.onToggleTheme,
+                      else
+                        IconButton(
+                          tooltip: isDark
+                              ? 'Switch to light mode'
+                              : 'Switch to dark mode',
+                          onPressed: onToggleTheme,
                           icon: Icon(themeIcon),
                         ),
+                    ],
+                  ),
                 ),
               ),
             ),
             destinations: [
-              for (final d in _destinations)
+              for (final item in items)
                 NavigationRailDestination(
-                  icon: d.icon,
-                  selectedIcon: d.selectedIcon,
-                  label: Text(d.label),
+                  icon: Icon(item.icon),
+                  selectedIcon: Icon(item.selectedIcon),
+                  label: Text(item.label),
                 ),
             ],
           ),
           VerticalDivider(
             width: 1,
-            color: Theme.of(context).colorScheme.outlineVariant.withOpacity(0.6),
+            color: Theme.of(context).colorScheme.outlineVariant.withOpacity(0.7),
           ),
-          Expanded(child: content),
+          Expanded(child: child),
         ],
       ),
-      floatingActionButton: _selectedIndex == 3
+      floatingActionButton: isReportsRoute
           ? FloatingActionButton.extended(
-              onPressed: _openReportIssueSheet,
+              onPressed: () => _openReportIssueSheet(context),
               icon: const Icon(Icons.add_rounded),
               label: const Text('Report Issue'),
             )
           : null,
+    );
+  }
+}
+
+class _RolePopupButton extends StatelessWidget {
+  const _RolePopupButton({required this.session});
+
+  final SessionController session;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<UserRole>(
+      tooltip: 'Switch role (${session.role.shortLabel})',
+      initialValue: session.role,
+      icon: Icon(
+        session.isAdmin
+            ? Icons.admin_panel_settings_rounded
+            : Icons.person_outline_rounded,
+        color: Theme.of(context).colorScheme.primary,
+      ),
+      onSelected: (role) {
+        session.setRole(role);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Switched view to ${role.displayTitle}.'),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      },
+      itemBuilder: (context) => [
+        for (final role in UserRole.values)
+          PopupMenuItem<UserRole>(
+            value: role,
+            child: Row(
+              children: [
+                Icon(
+                  role.isAdmin
+                      ? Icons.admin_panel_settings_rounded
+                      : Icons.person_rounded,
+                  size: 18,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Text(role.displayTitle),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _SidebarRoleSwitcher extends StatelessWidget {
+  const _SidebarRoleSwitcher({required this.session});
+
+  final SessionController session;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest.withOpacity(0.55),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final role in UserRole.values)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: ChoiceChip(
+                label: Text(role.shortLabel),
+                selected: session.role == role,
+                showCheckmark: false,
+                visualDensity: VisualDensity.compact,
+                onSelected: (selected) {
+                  if (selected) session.setRole(role);
+                },
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
