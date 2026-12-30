@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 
-/// Quick-action navigation tiles shown on the Home dashboard.
+/// Large, friendly quick-action cards with clear icons for effortless tapping.
 class QuickActionGrid extends StatelessWidget {
   const QuickActionGrid({
     super.key,
@@ -22,21 +22,21 @@ class QuickActionGrid extends StatelessWidget {
       _QuickActionData(
         icon: Icons.storefront_rounded,
         title: 'Local Market',
-        subtitle: 'Fresh produce & crafts',
+        subtitle: 'Buy fresh farm produce',
         color: AppColors.primarySeed,
         onTap: onOpenMarketplace,
       ),
       _QuickActionData(
-        icon: Icons.support_agent_rounded,
+        icon: Icons.local_hospital_rounded,
         title: 'Village Services',
-        subtitle: 'Health, agri & helpdesk',
+        subtitle: 'Clinics, agri & offices',
         color: AppColors.tertiaryAccent,
         onTap: onOpenServices,
       ),
       _QuickActionData(
         icon: Icons.report_problem_rounded,
         title: 'Civic Reports',
-        subtitle: 'Track & report issues',
+        subtitle: 'Report water & road issues',
         color: AppColors.secondaryAccent,
         onTap: onOpenIssues,
       ),
@@ -44,8 +44,7 @@ class QuickActionGrid extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isWide = constraints.maxWidth >= 600;
-        if (isWide) {
+        if (constraints.maxWidth >= 680) {
           return Row(
             children: [
               for (int i = 0; i < actions.length; i++) ...[
@@ -94,6 +93,9 @@ class _QuickActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final accent = isDark ? Color.lerp(data.color, Colors.white, 0.35)! : data.color;
+
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -103,12 +105,13 @@ class _QuickActionCard extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(12),
+                width: 54,
+                height: 54,
                 decoration: BoxDecoration(
-                  color: data.color.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+                  color: accent.withOpacity(isDark ? 0.2 : 0.12),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(data.icon, color: data.color),
+                child: Icon(data.icon, size: 28, color: accent),
               ),
               const SizedBox(width: AppConstants.spaceMd),
               Expanded(
@@ -116,9 +119,11 @@ class _QuickActionCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(data.title, style: theme.textTheme.titleMedium),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 3),
                     Text(
                       data.subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -126,10 +131,18 @@ class _QuickActionCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 16,
-                color: theme.colorScheme.onSurfaceVariant,
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest.withOpacity(0.6),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 18,
+                  color: accent,
+                ),
               ),
             ],
           ),

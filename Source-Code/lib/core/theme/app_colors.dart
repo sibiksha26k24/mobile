@@ -1,18 +1,27 @@
 import 'package:flutter/material.dart';
 
-/// Semantic brand color palette for VillageZone.
+/// High-contrast, sunlit-friendly color palette designed for readability.
 abstract final class AppColors {
-  static const Color primarySeed = Color(0xFF1B6B4A); // Deep paddy green
-  static const Color secondaryAccent = Color(0xFFC87A2A); // Warm harvest amber
-  static const Color tertiaryAccent = Color(0xFF2D6A7B); // Canal teal
+  // Primary & accents (tested for strong contrast on white and dark surfaces).
+  static const Color primarySeed = Color(0xFF145C3E); // Deep paddy green
+  static const Color primarySoft = Color(0xFFE3F2EB);
+  static const Color secondaryAccent = Color(0xFFA85D0E); // Warm harvest amber
+  static const Color secondarySoft = Color(0xFFFDF0E0);
+  static const Color tertiaryAccent = Color(0xFF1F5B6B); // Canal teal
+  static const Color tertiarySoft = Color(0xFFE2F0F4);
 
-  static const Color lightSurface = Color(0xFFF6F8F4);
+  // Clean, glare-reduced surfaces.
+  static const Color lightSurface = Color(0xFFF5F7F2);
   static const Color lightCard = Color(0xFFFFFFFF);
-  static const Color darkSurface = Color(0xFF101613);
-  static const Color darkCard = Color(0xFF18211C);
+  static const Color lightBorder = Color(0xFFD5DDD2);
 
-  static const Color success = Color(0xFF1F7A4C);
-  static const Color warning = Color(0xFFB86B14);
-  static const Color danger = Color(0xFFB3261E);
-  static const Color info = Color(0xFF245F73);
+  static const Color darkSurface = Color(0xFF0E1512);
+  static const Color darkCard = Color(0xFF17221D);
+  static const Color darkBorder = Color(0xFF2B3B33);
+
+  // Semantic feedback colors (strong contrast).
+  static const Color success = Color(0xFF166534);
+  static const Color warning = Color(0xFF9A4E0B);
+  static const Color danger = Color(0xFFB42318);
+  static const Color info = Color(0xFF1B5668);
 }

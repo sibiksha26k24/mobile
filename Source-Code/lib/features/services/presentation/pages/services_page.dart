@@ -36,6 +36,7 @@ class ServicesPage extends StatelessWidget {
                 const SectionHeader(
                   title: 'Village Services',
                   subtitle: 'Verified local contacts for health, farming, utilities, and governance',
+                  icon: Icons.support_agent_rounded,
                 ),
                 const SizedBox(height: AppConstants.spaceMd),
                 _EmergencyBanner(),
@@ -94,7 +95,7 @@ class ServicesPage extends StatelessWidget {
                     itemCount: controller.services.length,
                     gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                       maxCrossAxisExtent: 420,
-                      mainAxisExtent: 224,
+                      mainAxisExtent: 248,
                       crossAxisSpacing: AppConstants.spaceMd,
                       mainAxisSpacing: AppConstants.spaceMd,
                     ),

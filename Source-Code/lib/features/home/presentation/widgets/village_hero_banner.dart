@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_constants.dart';
 
-/// Featured hero card showing the village identity and quick live stats.
+/// Warm, sunlit hero banner with clear stats and a prominent Report Issue button.
 class VillageHeroBanner extends StatelessWidget {
   const VillageHeroBanner({
     super.key,
@@ -32,9 +32,16 @@ class VillageHeroBanner extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [
             colorScheme.primary,
-            Color.lerp(colorScheme.primary, colorScheme.tertiary, 0.55)!,
+            Color.lerp(colorScheme.primary, colorScheme.tertiary, 0.5)!,
           ],
         ),
+        boxShadow: [
+          BoxShadow(
+            color: colorScheme.primary.withOpacity(0.22),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,9 +53,9 @@ class VillageHeroBanner extends StatelessWidget {
             runSpacing: AppConstants.spaceSm,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.18),
+                  color: Colors.white.withOpacity(0.2),
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Row(
@@ -56,39 +63,45 @@ class VillageHeroBanner extends StatelessWidget {
                   children: [
                     const Icon(
                       Icons.location_on_rounded,
-                      size: 14,
+                      size: 16,
                       color: Colors.white,
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 5),
                     Flexible(
                       child: Text(
                         AppConstants.villageRegion,
                         overflow: TextOverflow.ellipsis,
-                        style: textTheme.labelSmall?.copyWith(
+                        style: textTheme.labelMedium?.copyWith(
                           color: Colors.white,
-                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.wb_sunny_outlined,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    '29°C • Clear',
-                    style: textTheme.labelMedium?.copyWith(
-                      color: Colors.white.withOpacity(0.95),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.16),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.wb_sunny_rounded,
+                      color: Color(0xFFFFD670),
+                      size: 18,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 6),
+                    Text(
+                      '29°C • Sunny',
+                      style: textTheme.labelMedium?.copyWith(
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -97,11 +110,11 @@ class VillageHeroBanner extends StatelessWidget {
             'Welcome to ${AppConstants.appName}',
             style: textTheme.headlineMedium?.copyWith(color: Colors.white),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
-            '${AppConstants.villageName} — notices, local farm produce, essential services, and civic updates in one place.',
-            style: textTheme.bodyMedium?.copyWith(
-              color: Colors.white.withOpacity(0.88),
+            '${AppConstants.villageName} — simple access to village notices, farm market, local services, and quick issue reporting.',
+            style: textTheme.bodyLarge?.copyWith(
+              color: Colors.white.withOpacity(0.92),
             ),
           ),
           const SizedBox(height: AppConstants.spaceLg),
@@ -110,12 +123,24 @@ class VillageHeroBanner extends StatelessWidget {
             runSpacing: AppConstants.spaceSm,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              _StatPill(label: 'Notices', value: '$announcementCount'),
-              _StatPill(label: 'Listings', value: '$productCount'),
-              _StatPill(label: 'Open Issues', value: '$openIssueCount'),
-              FilledButton.tonalIcon(
+              _StatPill(
+                icon: Icons.campaign_outlined,
+                label: 'Notices',
+                value: '$announcementCount',
+              ),
+              _StatPill(
+                icon: Icons.storefront_outlined,
+                label: 'Market',
+                value: '$productCount',
+              ),
+              _StatPill(
+                icon: Icons.task_alt_outlined,
+                label: 'Open Issues',
+                value: '$openIssueCount',
+              ),
+              FilledButton.icon(
                 onPressed: onReportIssue,
-                icon: const Icon(Icons.campaign_rounded, size: 18),
+                icon: const Icon(Icons.add_alert_rounded, size: 19),
                 label: const Text('Report Issue'),
                 style: FilledButton.styleFrom(
                   backgroundColor: Colors.white,
@@ -131,35 +156,41 @@ class VillageHeroBanner extends StatelessWidget {
 }
 
 class _StatPill extends StatelessWidget {
-  const _StatPill({required this.label, required this.value});
+  const _StatPill({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
+  final IconData icon;
   final String label;
   final String value;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.16),
-        borderRadius: BorderRadius.circular(AppConstants.radiusSm),
-        border: Border.all(color: Colors.white.withOpacity(0.24)),
+        color: Colors.white.withOpacity(0.18),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withOpacity(0.28)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          Icon(icon, size: 18, color: Colors.white),
+          const SizedBox(width: 6),
           Text(
             value,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: Colors.white,
-                  fontWeight: FontWeight.w700,
                 ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 5),
           Text(
             label,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Colors.white.withOpacity(0.88),
+                  color: Colors.white.withOpacity(0.92),
                 ),
           ),
         ],

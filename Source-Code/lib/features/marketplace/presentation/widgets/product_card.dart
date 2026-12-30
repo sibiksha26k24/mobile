@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../domain/entities/local_product.dart';
 
-/// Responsive card displaying a local village product listing.
+/// Attractive, easy-to-scan product card with large touch-friendly Add button.
 class ProductCard extends StatelessWidget {
   const ProductCard({
     super.key,
@@ -34,13 +33,13 @@ class ProductCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              height: 88,
+              height: 92,
               width: double.infinity,
-              padding: const EdgeInsets.all(AppConstants.spaceMd),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    accent.withOpacity(0.16),
+                    accent.withOpacity(0.18),
                     accent.withOpacity(0.06),
                   ],
                   begin: Alignment.topLeft,
@@ -51,7 +50,14 @@ class ProductCard extends StatelessWidget {
                 children: [
                   Align(
                     alignment: Alignment.center,
-                    child: Icon(icon, size: 42, color: accent),
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surface.withOpacity(0.82),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(icon, size: 32, color: accent),
+                    ),
                   ),
                   if (product.isOrganic)
                     const Align(
@@ -67,10 +73,10 @@ class ProductCard extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
-                        vertical: 3,
+                        vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.surface.withOpacity(0.9),
+                        color: theme.colorScheme.surface.withOpacity(0.92),
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Row(
@@ -78,10 +84,10 @@ class ProductCard extends StatelessWidget {
                         children: [
                           const Icon(
                             Icons.star_rounded,
-                            size: 14,
+                            size: 15,
                             color: AppColors.secondaryAccent,
                           ),
-                          const SizedBox(width: 2),
+                          const SizedBox(width: 3),
                           Text(
                             product.rating.toStringAsFixed(1),
                             style: theme.textTheme.labelSmall,
@@ -95,7 +101,7 @@ class ProductCard extends StatelessWidget {
             ),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.all(AppConstants.spaceMd),
+                padding: const EdgeInsets.all(14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -105,7 +111,7 @@ class ProductCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 3),
                     Text(
                       '${product.sellerName} • ${product.ward}',
                       maxLines: 1,
@@ -114,37 +120,33 @@ class ProductCard extends StatelessWidget {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
+                    const SizedBox(height: 6),
+                    Text(
+                      product.inStock
+                          ? '● ${product.stockCount} available'
+                          : '● Out of stock',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: product.inStock
+                            ? AppColors.success
+                            : AppColors.danger,
+                      ),
+                    ),
                     const Spacer(),
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '${Formatters.currencyInr(product.price)} / ${product.unit}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.titleSmall?.copyWith(
-                                  color: theme.colorScheme.primary,
-                                ),
-                              ),
-                              Text(
-                                product.inStock
-                                    ? '${product.stockCount} available'
-                                    : 'Out of stock',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: product.inStock
-                                      ? AppColors.success
-                                      : AppColors.danger,
-                                ),
-                              ),
-                            ],
+                          child: Text(
+                            '${Formatters.currencyInr(product.price)} / ${product.unit}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: theme.colorScheme.primary,
+                            ),
                           ),
                         ),
+                        const SizedBox(width: 6),
                         FilledButton.tonal(
                           onPressed: product.inStock ? onAdd : null,
                           style: FilledButton.styleFrom(
@@ -152,12 +154,12 @@ class ProductCard extends StatelessWidget {
                               horizontal: 12,
                               vertical: 8,
                             ),
-                            minimumSize: Size.zero,
+                            minimumSize: const Size(0, 38),
                           ),
                           child: Text(
                             quantityInBasket > 0
                                 ? 'In Bag ($quantityInBasket)'
-                                : 'Add',
+                                : '+ Add',
                           ),
                         ),
                       ],
@@ -177,8 +179,8 @@ class ProductCard extends StatelessWidget {
       ProductCategory.produce => (Icons.local_florist_rounded, AppColors.success),
       ProductCategory.dairy => (Icons.local_drink_rounded, AppColors.info),
       ProductCategory.grains => (Icons.grain_rounded, AppColors.secondaryAccent),
-      ProductCategory.handloom => (Icons.checkroom_rounded, const Color(0xFF7B4F8C)),
-      ProductCategory.tools => (Icons.construction_rounded, const Color(0xFF5D6D7E)),
+      ProductCategory.handloom => (Icons.checkroom_rounded, const Color(0xFF6B3F7C)),
+      ProductCategory.tools => (Icons.construction_rounded, const Color(0xFF4B5A69)),
     };
   }
 }

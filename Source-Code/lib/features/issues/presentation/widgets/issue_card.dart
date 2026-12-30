@@ -6,7 +6,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../domain/entities/village_issue.dart';
 
-/// Card representing a civic issue with status pill and community upvote action.
+/// High-contrast civic issue card with clear status stripe and support button.
 class IssueCard extends StatelessWidget {
   const IssueCard({
     super.key,
@@ -20,27 +20,38 @@ class IssueCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final statusColor = switch (issue.status) {
-      IssueStatus.open => AppColors.danger,
-      IssueStatus.inProgress => AppColors.warning,
-      IssueStatus.resolved => AppColors.success,
+    final (statusColor, statusIcon) = switch (issue.status) {
+      IssueStatus.open => (AppColors.danger, Icons.error_outline_rounded),
+      IssueStatus.inProgress => (AppColors.warning, Icons.engineering_rounded),
+      IssueStatus.resolved => (AppColors.success, Icons.check_circle_outline_rounded),
     };
 
     return Card(
-      child: Padding(
+      clipBehavior: Clip.antiAlias,
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border(
+            left: BorderSide(color: statusColor, width: 5),
+          ),
+        ),
         padding: const EdgeInsets.all(AppConstants.spaceMd),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            Wrap(
+              spacing: AppConstants.spaceSm,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                StatusBadge(label: issue.status.label, color: statusColor),
-                const SizedBox(width: AppConstants.spaceSm),
+                StatusBadge(
+                  label: issue.status.label,
+                  color: statusColor,
+                  icon: statusIcon,
+                ),
                 StatusBadge(
                   label: issue.category.label,
                   color: theme.colorScheme.primary,
                 ),
-                const Spacer(),
                 Text(
                   Formatters.relativeTime(issue.reportedAt),
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -49,7 +60,7 @@ class IssueCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppConstants.spaceSm),
+            const SizedBox(height: 10),
             Text(issue.title, style: theme.textTheme.titleMedium),
             const SizedBox(height: 6),
             Text(
@@ -62,8 +73,8 @@ class IssueCard extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  Icons.location_on_outlined,
-                  size: 16,
+                  Icons.location_on_rounded,
+                  size: 17,
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: 4),
@@ -80,10 +91,11 @@ class IssueCard extends StatelessWidget {
                 const SizedBox(width: AppConstants.spaceSm),
                 OutlinedButton.icon(
                   onPressed: onUpvote,
-                  icon: const Icon(Icons.thumb_up_outlined, size: 16),
-                  label: Text('${issue.upvotes}'),
+                  icon: const Icon(Icons.thumb_up_outlined, size: 17),
+                  label: Text('Support (${issue.upvotes})'),
                   style: OutlinedButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
+                    minimumSize: const Size(0, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
                   ),
                 ),
               ],

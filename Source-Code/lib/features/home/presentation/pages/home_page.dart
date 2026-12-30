@@ -66,7 +66,8 @@ class HomePage extends StatelessWidget {
                   const SizedBox(height: AppConstants.spaceLg),
                   const SectionHeader(
                     title: 'Explore VillageZone',
-                    subtitle: 'Jump straight to local commerce, services, or reports',
+                    subtitle: 'Simple shortcuts to market, services, and reports',
+                    icon: Icons.explore_rounded,
                   ),
                   const SizedBox(height: AppConstants.spaceMd),
                   QuickActionGrid(
@@ -78,6 +79,7 @@ class HomePage extends StatelessWidget {
                   const SectionHeader(
                     title: 'Community Notices',
                     subtitle: 'Official updates from Panchayat and local offices',
+                    icon: Icons.campaign_rounded,
                   ),
                   const SizedBox(height: AppConstants.spaceSm),
                   SingleChildScrollView(
@@ -138,7 +140,7 @@ class HomePage extends StatelessWidget {
                               crossAxisCount: 2,
                               crossAxisSpacing: AppConstants.spaceMd,
                               mainAxisSpacing: AppConstants.spaceMd,
-                              mainAxisExtent: 206,
+                              mainAxisExtent: 236,
                             ),
                             itemBuilder: (context, index) {
                               final item = items[index];

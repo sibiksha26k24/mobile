@@ -111,17 +111,37 @@ class _AppShellState extends State<AppShell> {
         appBar: AppBar(
           title: Row(
             children: [
-              Icon(
-                Icons.eco_rounded,
-                color: Theme.of(context).colorScheme.primary,
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.eco_rounded,
+                  size: 22,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
               ),
-              const SizedBox(width: AppConstants.spaceSm),
-              const Text(AppConstants.appName),
+              const SizedBox(width: 10),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(AppConstants.appName),
+                  Text(
+                    AppConstants.villageName,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                  ),
+                ],
+              ),
             ],
           ),
           actions: [
             IconButton(
-              tooltip: 'Toggle theme',
+              tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
               onPressed: widget.onToggleTheme,
               icon: Icon(themeIcon),
             ),
@@ -149,7 +169,7 @@ class _AppShellState extends State<AppShell> {
         children: [
           NavigationRail(
             extended: extended,
-            minExtendedWidth: 230,
+            minExtendedWidth: 256,
             selectedIndex: _selectedIndex,
             onDestinationSelected: _navigateTo,
             leading: Padding(
@@ -174,10 +194,24 @@ class _AppShellState extends State<AppShell> {
                     ),
                   ),
                   if (extended) ...[
-                    const SizedBox(width: AppConstants.spaceSm),
-                    Text(
-                      AppConstants.appName,
-                      style: Theme.of(context).textTheme.titleLarge,
+                    const SizedBox(width: 10),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          AppConstants.appName,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        Text(
+                          AppConstants.villageName,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                        ),
+                      ],
                     ),
                   ],
                 ],

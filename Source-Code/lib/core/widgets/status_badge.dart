@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Compact semantic pill used for priorities, categories, and issue statuses.
+/// High-contrast semantic pill used for statuses, priorities, and categories.
 class StatusBadge extends StatelessWidget {
   const StatusBadge({
     super.key,
@@ -15,24 +15,28 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final foreground = isDark ? Color.lerp(color, Colors.white, 0.35)! : color;
+    final background = foreground.withOpacity(isDark ? 0.2 : 0.12);
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
+        color: background,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: foreground.withOpacity(0.35)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 13, color: color),
-            const SizedBox(width: 4),
+            Icon(icon, size: 14, color: foreground),
+            const SizedBox(width: 5),
           ],
           Text(
             label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: color,
+                  color: foreground,
                   fontWeight: FontWeight.w700,
                 ),
           ),

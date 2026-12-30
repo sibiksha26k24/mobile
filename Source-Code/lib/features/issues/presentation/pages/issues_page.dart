@@ -37,6 +37,7 @@ class IssuesPage extends StatelessWidget {
                 SectionHeader(
                   title: 'Civic Reports',
                   subtitle: 'Report water, road, power, or sanitation issues across wards',
+                  icon: Icons.report_problem_rounded,
                   actionLabel: 'Report Issue',
                   onAction: () => openReportSheet(context),
                 ),

@@ -6,7 +6,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../domain/entities/community_announcement.dart';
 
-/// Card displaying a community announcement with priority badge and timestamp.
+/// Accessible announcement card with color accent bar and clear readable text.
 class AnnouncementCard extends StatelessWidget {
   const AnnouncementCard({
     super.key,
@@ -21,16 +21,33 @@ class AnnouncementCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final (label, color, icon) = switch (announcement.priority) {
-      AnnouncementPriority.urgent => ('Urgent', AppColors.danger, Icons.priority_high_rounded),
-      AnnouncementPriority.event => ('Event', AppColors.info, Icons.event_rounded),
-      AnnouncementPriority.normal => ('Notice', AppColors.success, Icons.info_outline_rounded),
+      AnnouncementPriority.urgent => (
+          'Urgent',
+          AppColors.danger,
+          Icons.priority_high_rounded,
+        ),
+      AnnouncementPriority.event => (
+          'Event',
+          AppColors.info,
+          Icons.event_rounded,
+        ),
+      AnnouncementPriority.normal => (
+          'Notice',
+          AppColors.success,
+          Icons.campaign_rounded,
+        ),
     };
 
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border(
+              left: BorderSide(color: color, width: 5),
+            ),
+          ),
           padding: const EdgeInsets.all(AppConstants.spaceMd),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,13 +55,14 @@ class AnnouncementCard extends StatelessWidget {
               Row(
                 children: [
                   StatusBadge(label: label, color: color, icon: icon),
-                  const SizedBox(width: AppConstants.spaceSm),
-                  if (announcement.isPinned)
+                  if (announcement.isPinned) ...[
+                    const SizedBox(width: AppConstants.spaceSm),
                     Icon(
                       Icons.push_pin_rounded,
                       size: 16,
                       color: theme.colorScheme.primary,
                     ),
+                  ],
                   const Spacer(),
                   Text(
                     Formatters.relativeTime(announcement.publishedAt),
@@ -54,9 +72,11 @@ class AnnouncementCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: AppConstants.spaceSm),
+              const SizedBox(height: 10),
               Text(
                 announcement.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 6),
@@ -68,24 +88,36 @@ class AnnouncementCard extends StatelessWidget {
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: AppConstants.spaceSm),
+              const SizedBox(height: 10),
               Row(
                 children: [
                   Icon(
-                    Icons.verified_outlined,
-                    size: 15,
+                    Icons.verified_rounded,
+                    size: 16,
                     color: theme.colorScheme.primary,
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 5),
                   Expanded(
                     child: Text(
                       '${announcement.author} • ${announcement.category}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelSmall?.copyWith(
+                      style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Read',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: theme.colorScheme.primary,
                   ),
                 ],
               ),

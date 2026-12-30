@@ -36,6 +36,7 @@ class MarketplacePage extends StatelessWidget {
                 SectionHeader(
                   title: 'Local Marketplace',
                   subtitle: 'Buy direct from village farmers, dairies, and artisans',
+                  icon: Icons.storefront_rounded,
                   actionLabel: controller.basketItemCount > 0
                       ? 'Bag (${controller.basketItemCount})'
                       : null,
@@ -82,7 +83,7 @@ class MarketplacePage extends StatelessWidget {
                     itemCount: controller.products.length,
                     gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                       maxCrossAxisExtent: 340,
-                      mainAxisExtent: 280,
+                      mainAxisExtent: 296,
                       crossAxisSpacing: AppConstants.spaceMd,
                       mainAxisSpacing: AppConstants.spaceMd,
                     ),

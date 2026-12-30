@@ -5,7 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../domain/entities/village_service.dart';
 
-/// Directory card displaying a local village service and contact info.
+/// Clear, readable directory card with large icon badge and highlighted phone pill.
 class ServiceCard extends StatelessWidget {
   const ServiceCard({
     super.key,
@@ -34,12 +34,13 @@ class ServiceCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    width: 48,
+                    height: 48,
                     decoration: BoxDecoration(
-                      color: accent.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+                      color: accent.withOpacity(0.14),
+                      borderRadius: BorderRadius.circular(13),
                     ),
-                    child: Icon(icon, color: accent),
+                    child: Icon(icon, size: 25, color: accent),
                   ),
                   const SizedBox(width: AppConstants.spaceMd),
                   Expanded(
@@ -52,7 +53,7 @@ class ServiceCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium,
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 5),
                         Wrap(
                           spacing: 6,
                           runSpacing: 4,
@@ -74,12 +75,12 @@ class ServiceCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: AppConstants.spaceMd),
+              const SizedBox(height: 12),
               Row(
                 children: [
                   Icon(
-                    Icons.person_outline_rounded,
-                    size: 16,
+                    Icons.person_rounded,
+                    size: 17,
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: 6),
@@ -98,7 +99,7 @@ class ServiceCard extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.schedule_rounded,
-                    size: 16,
+                    size: 17,
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: 6),
@@ -115,21 +116,29 @@ class ServiceCard extends StatelessWidget {
                 ],
               ),
               const Spacer(),
-              Row(
-                children: [
-                  Icon(
-                    Icons.phone_outlined,
-                    size: 16,
-                    color: theme.colorScheme.primary,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    service.phoneNumber,
-                    style: theme.textTheme.labelLarge?.copyWith(
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primaryContainer.withOpacity(0.55),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.call_rounded,
+                      size: 17,
                       color: theme.colorScheme.primary,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 6),
+                    Text(
+                      service.phoneNumber,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -144,7 +153,7 @@ class ServiceCard extends StatelessWidget {
       ServiceCategory.agriculture => (Icons.agriculture_rounded, AppColors.success),
       ServiceCategory.education => (Icons.school_rounded, AppColors.info),
       ServiceCategory.utilities => (Icons.bolt_rounded, AppColors.secondaryAccent),
-      ServiceCategory.transport => (Icons.directions_bus_rounded, const Color(0xFF5D6D7E)),
+      ServiceCategory.transport => (Icons.directions_bus_rounded, const Color(0xFF4B5A69)),
       ServiceCategory.panchayat => (Icons.account_balance_rounded, AppColors.primarySeed),
     };
   }

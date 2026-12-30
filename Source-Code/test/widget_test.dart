@@ -19,15 +19,16 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
 
-    await tester.tap(find.text('Market'));
+    final navBar = find.byType(NavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Market')));
     await tester.pumpAndSettle();
     expect(find.text('Local Marketplace'), findsOneWidget);
 
-    await tester.tap(find.text('Services'));
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Services')));
     await tester.pumpAndSettle();
     expect(find.text('24x7 Emergency Helplines'), findsOneWidget);
 
-    await tester.tap(find.text('Reports'));
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Reports')));
     await tester.pumpAndSettle();
     expect(find.text('Civic Reports'), findsOneWidget);
   });
